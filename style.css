@@ -656,6 +656,8 @@ footer .giant {
   letter-spacing: -0.045em;
   text-align: center;
   -webkit-text-stroke: 1px rgba(236, 231, 223, 0.35);
+  /* The big letters reach up over the links; clicks must go through. */
+  pointer-events: none;
 }
 
 /* ---------- Phone ---------- */
@@ -713,7 +715,8 @@ footer .giant {
     grid-template-columns: 1fr 1fr;
   }
 
-  .bar nav a:not(:last-child) {
+  /* On the phone only GitHub and Datenschutz fit. */
+  .bar nav a:nth-child(-n + 3) {
     display: none;
   }
 
