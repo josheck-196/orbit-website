@@ -69,12 +69,32 @@ const holders = musts.map((m, i) => {
 });
 stage.insertAdjacentHTML('beforeend', '<div class="bignum" id="bignum" aria-hidden="true"></div>');
 
+// Where chapter [i] is in its middle, measured from the section's top.
+// -1 and 10 are one chapter before and after, to swipe in and out.
+const middleOf = (i) => (section.offsetHeight - innerHeight) * (i + 0.5) / musts.length;
+
+// Resting points in the middle of each chapter: on the phone one swipe
+// stops at the next planet (style.css). One more above and one below, so
+// a swipe can also leave the chapters again.
+const snaps = [...musts, 'before', 'after'].map(() => {
+  const snap = document.createElement('div');
+  snap.className = 'snap';
+  section.appendChild(snap);
+  return snap;
+});
+const placeSnaps = () => {
+  musts.forEach((m, i) => { snaps[i].style.top = middleOf(i) + 'px'; });
+  snaps[musts.length].style.top = middleOf(-1) + 'px';
+  snaps[musts.length + 1].style.top = middleOf(musts.length) + 'px';
+};
+addEventListener('resize', placeSnaps);
+placeSnaps();
+
 // The rail jumps to the middle of a chapter.
 rail.addEventListener('click', (event) => {
   const button = event.target.closest('button');
   if (!button) return;
-  const step = (section.offsetHeight - innerHeight) / musts.length;
-  scrollTo({ top: section.offsetTop + step * (Number(button.dataset.i) + 0.5) });
+  scrollTo({ top: section.offsetTop + middleOf(Number(button.dataset.i)) });
 });
 
 // The planets of the chapters load only once the chapters come near, so
@@ -126,6 +146,14 @@ const words = [...statement.querySelectorAll('span')];
 
 // ---------- One scroll handler drives everything ----------
 
+// A link on the page jumps freely, without stopping at a planet.
+let jumpingUntil = 0;
+document.addEventListener('click', (event) => {
+  if (!event.target.closest('a[href^="#"]')) return;
+  jumpingUntil = performance.now() + 1500;
+  document.documentElement.classList.remove('in-chapters');
+});
+
 const hero = document.getElementById('hero');
 
 function onScroll() {
@@ -138,6 +166,12 @@ function onScroll() {
   const through = (scrollY - section.offsetTop) / (section.offsetHeight - innerHeight);
   const progress = Math.min(0.999, Math.max(0, through));
   section.style.setProperty('--cp', progress.toFixed(3));
+  // Strict resting points only while in the chapters, so the rest of the
+  // page scrolls freely, and not during a jump by link.
+  const inside = scrollY > section.offsetTop + middleOf(-1) - 2
+    && scrollY < section.offsetTop + middleOf(musts.length) + 2
+    && performance.now() > jumpingUntil;
+  document.documentElement.classList.toggle('in-chapters', inside);
   show(Math.floor(progress * musts.length));
 }
 addEventListener('scroll', () => requestAnimationFrame(onScroll), { passive: true });
@@ -178,3 +212,22 @@ const counter = new IntersectionObserver((entries, observer) => entries.forEach(
   requestAnimationFrame(tick);
 }), { threshold: 0.6 });
 document.querySelectorAll('[data-count]').forEach((el) => counter.observe(el));
+
+// ---------- The phone's menu ----------
+
+const bar = document.getElementById('bar');
+const menuButton = document.getElementById('menuButton');
+
+function setMenu(open) {
+  bar.classList.toggle('open', open);
+  menuButton.setAttribute('aria-expanded', open);
+  menuButton.textContent = open ? 'Schließen' : 'Menü';
+}
+menuButton.addEventListener('click', () => setMenu(!bar.classList.contains('open')));
+// A tap on a link goes there and closes the menu; so does Escape.
+document.getElementById('menu').addEventListener('click', (event) => {
+  if (event.target.closest('a')) setMenu(false);
+});
+addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') setMenu(false);
+});

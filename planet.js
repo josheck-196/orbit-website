@@ -129,14 +129,16 @@ const loadImage = (src) => {
   return imageCache.get(src);
 };
 
-/**
- * Draws planet [name] into [canvas]. Returns draw(seconds), which turns it
- * to that moment; the page calls it every frame while the planet shows.
- */
-function makePlanet(canvas, name, { light = [0.75, -0.35, 0.55], night = 0.04 } = {}) {
-  const planet = PLANETS[name];
-  const gl = canvas.getContext('webgl2', { premultipliedAlpha: true, alpha: true });
-  if (!gl) return () => {};
+// Phones allow only a few WebGL canvases at once and drop the oldest when
+// there are more. So all planets share one hidden WebGL canvas: it paints a
+// planet, and the picture is copied onto that planet's own canvas.
+const shared = { canvas: document.createElement('canvas'), gl: null, at: null, textures: new Map() };
+
+/** Sets up the shared canvas once: shader, two triangles, uniform names. */
+function sharedGl() {
+  if (shared.gl && !shared.gl.isContextLost()) return shared.gl;
+  const gl = shared.canvas.getContext('webgl2', { premultipliedAlpha: true, alpha: true });
+  if (!gl) return null;
 
   const program = gl.createProgram();
   for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]]) {
@@ -149,46 +151,56 @@ function makePlanet(canvas, name, { light = [0.75, -0.35, 0.55], night = 0.04 } 
   gl.linkProgram(program);
   gl.useProgram(program);
 
-  // Two triangles that cover the whole canvas.
+  // Two triangles that cover the whole picture.
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
   const corner = gl.getAttribLocation(program, 'corner');
   gl.enableVertexAttribArray(corner);
   gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
 
-  const at = (n) => gl.getUniformLocation(program, n);
-  gl.uniform3fv(at('uGlow'), rgb(planet.glow));
-  gl.uniform1f(at('uGlowSize'), planet.glowSize);
-  gl.uniform1f(at('uIsSun'), planet.isSun ? 1 : 0);
-  gl.uniform1f(at('uRingInner'), planet.ring ? planet.ring[0] : 0);
-  gl.uniform1f(at('uRingOuter'), planet.ring ? planet.ring[1] : 0);
-  gl.uniform1f(at('uHasClouds'), planet.clouds ? 1 : 0);
-  gl.uniform1f(at('uNight'), night);
-  gl.uniform3fv(at('uLight'), light);
+  gl.uniform1i(gl.getUniformLocation(program, 'uSurface'), 0);
+  gl.uniform1i(gl.getUniformLocation(program, 'uClouds'), 1);
+  gl.uniform1i(gl.getUniformLocation(program, 'uRing'), 2);
 
-  let ready = false;
-  const texture = (unit, img, repeat) => {
-    gl.activeTexture(gl.TEXTURE0 + unit);
-    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  shared.gl = gl;
+  shared.at = (n) => gl.getUniformLocation(program, n);
+  // A new context knows none of the old textures.
+  shared.textures.clear();
+  return gl;
+}
+
+/** One map as a texture of the shared canvas, made only once. */
+function textureOf(img, repeat) {
+  const gl = shared.gl;
+  if (!shared.textures.has(img)) {
+    const texture = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
     gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  };
+    shared.textures.set(img, texture);
+  }
+  return shared.textures.get(img);
+}
+
+/**
+ * Draws planet [name] into [canvas]. Returns draw(seconds), which turns it
+ * to that moment; the page calls it every frame while the planet shows.
+ */
+function makePlanet(canvas, name, { light = [0.75, -0.35, 0.55], night = 0.04 } = {}) {
+  const planet = PLANETS[name];
+  const picture = canvas.getContext('2d');
+  let maps = null;
+
   Promise.all([
     loadImage(planet.map),
     planet.clouds ? loadImage(planet.clouds) : null,
     planet.ring ? loadImage('img/saturn_ring.png') : null,
   ]).then(([map, clouds, ring]) => {
-    texture(0, map, true);
-    texture(1, clouds || map, true);
-    texture(2, ring || map, false);
-    gl.uniform1i(at('uSurface'), 0);
-    gl.uniform1i(at('uClouds'), 1);
-    gl.uniform1i(at('uRing'), 2);
-    ready = true;
+    maps = { map, clouds: clouds || map, ring: ring || map };
     draw(performance.now() / 1000);
   });
 
@@ -198,18 +210,41 @@ function makePlanet(canvas, name, { light = [0.75, -0.35, 0.55], night = 0.04 } 
     canvas.width = Math.round(canvas.clientWidth * scale);
     canvas.height = Math.round(canvas.clientHeight * scale);
   };
-  new ResizeObserver(() => { fit(); if (ready) draw(performance.now() / 1000); }).observe(canvas);
+  new ResizeObserver(() => { fit(); draw(performance.now() / 1000); }).observe(canvas);
   fit();
 
   function draw(seconds) {
-    if (!ready) return;
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.uniform2f(at('uSize'), canvas.width, canvas.height);
+    const gl = maps && canvas.width > 0 ? sharedGl() : null;
+    if (!gl) return;
+    const { width, height } = canvas;
+    // The shared canvas only ever grows; each planet uses its lower left.
+    if (shared.canvas.width < width) shared.canvas.width = width;
+    if (shared.canvas.height < height) shared.canvas.height = height;
+
+    const at = shared.at;
+    gl.viewport(0, 0, width, height);
+    gl.uniform2f(at('uSize'), width, height);
     gl.uniform1f(at('uTurn'), seconds / planet.seconds);
     gl.uniform1f(at('uCloudTurn'), seconds / planet.seconds * 1.15);
+    gl.uniform3fv(at('uGlow'), rgb(planet.glow));
+    gl.uniform1f(at('uGlowSize'), planet.glowSize);
+    gl.uniform1f(at('uIsSun'), planet.isSun ? 1 : 0);
+    gl.uniform1f(at('uRingInner'), planet.ring ? planet.ring[0] : 0);
+    gl.uniform1f(at('uRingOuter'), planet.ring ? planet.ring[1] : 0);
+    gl.uniform1f(at('uHasClouds'), planet.clouds ? 1 : 0);
+    gl.uniform1f(at('uNight'), night);
+    gl.uniform3fv(at('uLight'), light);
+    [maps.map, maps.clouds, maps.ring].forEach((img, unit) => {
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      gl.bindTexture(gl.TEXTURE_2D, textureOf(img, unit < 2));
+    });
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+    // Copy the painted part (WebGL starts at the bottom) onto the planet.
+    picture.clearRect(0, 0, width, height);
+    picture.drawImage(shared.canvas, 0, shared.canvas.height - height, width, height, 0, 0, width, height);
   }
   return draw;
 }
