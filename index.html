@@ -3,47 +3,73 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Orbit – dein Alltag an einem Ort</title>
-<meta name="description" content="Orbit bündelt Finanzen, Kalender, Essen und Tanken in einer Android-App. Studienprojekt an der DHBW.">
+<title>Orbit</title>
+<meta name="description" content="Orbit bündelt Finanzen, Kalender, Essen und Tanken in einer Android-App, mit der KI-Assistentin Nova. Studienprojekt an der DHBW.">
+<link rel="icon" href="icon.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main>
-  <header>
-    <p class="eyebrow">Studienprojekt · DHBW · Kurs TIF24B</p>
-    <h1>Orbit</h1>
-    <p class="lead">Dein Alltag an einem Ort.</p>
-  </header>
+<header class="bar">
+  <a class="logo" href="#top"><img src="icon.png" alt="">Orbit</a>
+  <nav>
+    <a href="#pflicht">Pflicht</a>
+    <a href="#extras">Extras</a>
+    <a href="#anforderungen">Anforderungen</a>
+    <a href="https://github.com/josheck-196/Orbit">GitHub</a>
+  </nav>
+</header>
 
-  <section>
-    <p>
-      Orbit ist eine Android-App, die Finanzen, Kalender, Essen und Tanken in
-      einer App bündelt. Die Startseite „Heute“ zeigt das Wichtigste des Tages,
-      und die KI-Assistentin Nova beantwortet Fragen zu den eigenen Daten.
-    </p>
-    <ul>
-      <li><strong>Finanzen:</strong> Einnahmen, Ausgaben und Monatsübersicht</li>
-      <li><strong>Kalender:</strong> Termine in Tages- und Wochenansicht</li>
-      <li><strong>Essen:</strong> Einkaufsliste und Vorrat mit Ablaufdatum</li>
-      <li><strong>Tanken:</strong> Spritpreise in der Nähe</li>
-    </ul>
-    <p>
-      Orbit entsteht im Modul „Entwicklung Mobiler Apps“ und ist nicht im
-      Play Store erhältlich.
-    </p>
+<main id="top">
+  <section class="hero" id="hero">
+    <h1 class="word">ORBIT</h1>
+    <div class="earth"><canvas class="planet" id="heroEarth" role="img" aria-label="Die Erde, die sich langsam dreht"></canvas></div>
+    <span class="scroll-hint" aria-hidden="true">Scrollen ↓</span>
   </section>
 
-  <section>
-    <h2>Kontakt</h2>
-    <p>
-      Joshua Eckert und Thuan Tri Lam<br>
-      E-Mail: <a href="mailto:joshuaeckert196@gmail.com">joshuaeckert196@gmail.com</a>
-    </p>
+  <p class="statement" id="statement">
+    Ein Tag hat viele Bahnen: das Geld bis zum Monatsende, die Vorlesung um zehn,
+    die Milch, die morgen abläuft, der Sprit, der gerade billig ist.
+    Orbit bringt sie in eine Umlaufbahn, mit Heute in der Mitte.
+  </p>
+
+  <section class="chapters" id="pflicht" aria-label="Die zehn Pflicht-Funktionen">
+    <div class="pin">
+      <ol class="rail" id="rail"></ol>
+      <div class="story" id="story" aria-live="polite"></div>
+      <div class="stage" id="stage"></div>
+      <div class="progress"></div>
+    </div>
   </section>
 
-  <footer>
-    <a href="datenschutz.html">Datenschutzerklärung</a>
-  </footer>
+  <section class="section" id="extras">
+    <div class="label">Über die Pflicht hinaus</div>
+    <h2>Elf Extras.</h2>
+    <div class="list" id="extraList"></div>
+  </section>
+
+  <section class="section" id="anforderungen">
+    <div class="label">Aus der Projektbeschreibung</div>
+    <h2>Allgemeine Anforderungen.</h2>
+    <div class="list" id="generalList"></div>
+    <div class="stats">
+      <div class="stat"><div class="big-n" data-count="567">567</div><p>automatische Tests, alle grün</p></div>
+      <div class="stat"><div class="big-n" data-count="10">10</div><p>Pflicht-Funktionen, mit dem Dozenten vereinbart</p></div>
+      <div class="stat"><div class="big-n" data-count="11">11</div><p>Extras, jedes im eigenen Branch</p></div>
+      <div class="stat"><div class="big-n" data-count="5">5</div><p>Funktionen des Handys: Biometrie, Standort, Kamera, Mitteilungen, Widget</p></div>
+    </div>
+  </section>
 </main>
+
+<footer>
+  <div class="links">
+    <span>Joshua Eckert &amp; Thuan Tri Lam · DHBW · TIF24B</span>
+    <span><a href="datenschutz.html">Datenschutz</a> · <a href="mailto:joshuaeckert196@gmail.com">Kontakt</a></span>
+    <span>Planeten-Karten: <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a>, CC BY 4.0</span>
+  </div>
+  <p class="giant" aria-hidden="true">ORBIT</p>
+</footer>
+
+<script src="planet.js"></script>
+<script src="main.js"></script>
 </body>
 </html>
