@@ -303,6 +303,12 @@ button:focus-visible {
   letter-spacing: -0.04em;
 }
 
+/* A word never breaks between its letters; main.js shrinks a long name
+   (e.g. "Einstellungen") until it fits on one line. */
+.story h2 > span {
+  white-space: nowrap;
+}
+
 /* Each letter jumps up a little after the one before. */
 .story h2 .ch {
   display: inline-block;

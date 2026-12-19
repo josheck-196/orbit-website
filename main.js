@@ -142,6 +142,17 @@ function show(i) {
       <span class="label k">Extras</span><span class="chips">${m.extras.map((x) => `<span class="chip">${x}</span>`).join('')}</span>
     </div>
     <p class="why">${m.why}</p>`;
+  fitHeading(story.querySelector('h2'));
+}
+
+// Shrinks the heading step by step while the name is wider than its column.
+function fitHeading(h2) {
+  h2.style.fontSize = '';
+  let size = parseFloat(getComputedStyle(h2).fontSize);
+  while (h2.scrollWidth > h2.clientWidth + 1 && size > 24) {
+    size -= 2;
+    h2.style.fontSize = size + 'px';
+  }
 }
 
 // ---------- The sentence whose words light up ----------
@@ -237,4 +248,10 @@ document.getElementById('menu').addEventListener('click', (event) => {
 });
 addEventListener('keydown', (event) => {
   if (event.key === 'Escape') setMenu(false);
+});
+
+// The fitted size depends on the column width.
+addEventListener('resize', () => {
+  const h2 = story.querySelector('h2');
+  if (h2) fitHeading(h2);
 });
