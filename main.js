@@ -9,9 +9,9 @@ const musts = [
   { id: 5, name: 'Kalender', planet: 'Erde', map: 'earth', what: 'Tag, Woche und Monat. Termine anlegen, ändern und löschen.', where: 'Tab Kalender', extras: ['Stundenplan per Link', 'Kalender verwalten', 'Erinnerungen'], why: 'Wie in der App: die Erde steht für die Zeit.' },
   { id: 6, name: 'Essen', planet: 'Jupiter', map: 'jupiter', what: 'Einkaufsliste, Vorrat mit Ablaufdatum und Rezepte, deren Zutaten auf die Liste kommen.', where: 'Tab Essen', extras: ['Rezept mit Vorrat', 'Ablaufdatum schnell', 'Beleg scannen'], why: 'Wie in der App: der größte Planet für den vollsten Bereich.' },
   { id: 7, name: 'Heute', planet: 'Sonne', map: 'sun', what: 'Der Tag auf einen Blick: nächster Termin, was übrig ist, was abläuft, der günstigste Sprit.', where: 'Erster Tab', extras: ['Widget „Heute“'], why: 'Die Sonne: um Heute kreist alles andere.' },
-  { id: 8, name: 'Nova', planet: 'Venus', map: 'venus', what: 'Die KI-Assistentin beantwortet Fragen zu den eigenen Daten und trägt etwas ein, wenn man es bestätigt.', where: 'Stern über der Navigation', extras: ['Beleg scannen'], why: 'Venus, der Morgenstern: der hellste Punkt am Himmel.' },
+  { id: 8, name: 'Nova', planet: 'Venus', map: 'venus', what: 'Die KI-Assistentin beantwortet Fragen zu den eigenen Daten und trägt etwas ein, wenn man es bestätigt.', where: 'Stern über der Navigation', extras: ['Beleg scannen', 'Nova im Orbit', 'Spracheingabe', 'Nova an der Tankstelle'], why: 'Venus, der Morgenstern: der hellste Punkt am Himmel.' },
   { id: 9, name: 'Cloud', planet: 'Neptun', map: 'neptune', what: 'Alle Daten liegen in Supabase. Die Datenbank gibt jedem nur seine eigenen Zeilen heraus (Row Level Security).', where: 'Im Hintergrund', extras: ['Konto löschen'], why: 'Neptun, die äußerste Bahn: umschließt alles wie die Cloud.' },
-  { id: 10, name: 'Einstellungen', planet: 'Uranus', map: 'uranus', what: 'Dunkel, Hell oder wie das Handy, Profil und Abmelden.', where: 'Profilbild oben rechts', extras: ['Spritsorte', 'Erinnerungen', 'Widget'], why: 'Uranus liegt gekippt: hier stellt man Orbit anders ein.' },
+  { id: 10, name: 'Einstellungen', planet: 'Uranus', map: 'uranus', what: 'Dunkel, Hell oder wie das Handy, Profil und Abmelden.', where: 'Profilbild oben rechts', extras: ['Spritsorte', 'Erinnerungen', 'Widget', 'Englisch', 'Name ändern'], why: 'Uranus liegt gekippt: hier stellt man Orbit anders ein.' },
 ];
 
 // The NICE-TO-HAVEs, as in the README: name, what it does, where.
@@ -25,6 +25,13 @@ const extras = [
   ['Finanzen wieder sperren', 'Ein Tipp versteckt das Geld sofort wieder.', 'Finanzen · Heute'],
   ['Spritsorte', 'E5, E10 oder Diesel für Heute und Tanken.', 'Einstellungen'],
   ['Passwort ändern & Konto löschen', 'Mit Code per Mail bzw. Sicherheitsabfrage, alle Daten gehen mit.', 'Einstellungen → Konto'],
+  ['Kalender verwalten', 'Hinzugefügte Kalender wieder entfernen, auch direkt aus einer Vorlesung.', 'Kalender'],
+  ['Nova im Orbit', 'Nova über dem offenen Tab, mit passenden Vorschlägen und Antworten als Karten.', 'Nova-Stern'],
+  ['Spracheingabe für Nova', 'Mit Nova sprechen statt tippen, auf Deutsch oder Englisch.', 'Nova'],
+  ['Nova an der Tankstelle', 'Lohnt sich der Umweg, E5 oder E10, reicht das Geld: die App rechnet, Nova erklärt.', 'Tanken → Nova'],
+  ['Nova entsperrt die Finanzen', 'Fragt man nach Geld, entsperrt man direkt unter Novas Antwort.', 'Nova'],
+  ['Englisch', 'Die ganze App auf Englisch, mit passendem Datums- und Zahlenformat.', 'Einstellungen → Sprache'],
+  ['Name ändern', 'Der Name für die Begrüßung auf Heute.', 'Einstellungen → Konto'],
   ['Weltall-Look', 'Echte Planeten, Sternenhimmel, Glas-Karten und ein eigenes App-Icon.', 'überall'],
   ['Diese Webseite', 'Orbit auf einen Blick, mit Datenschutzerklärung.', 'hier'],
 ];
